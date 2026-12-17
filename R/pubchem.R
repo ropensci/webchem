@@ -451,6 +451,7 @@ pc_prop <- function(cid, properties = NULL, verbose = getOption("verbose"), ...)
       )
     }
   }
+  prop_names <- properties
   properties <- paste(properties, collapse = ",")
   output <- paste0("/property/", properties, "/JSON")
 
@@ -487,6 +488,14 @@ pc_prop <- function(cid, properties = NULL, verbose = getOption("verbose"), ...)
 
   if (nrow(out) == 0) return(NA)
 
+  # PubChem omits a requested property from a record when it has no value for
+  # it, so a hit can come back without one of the queried columns. Add them as
+  # NA so every result has the requested columns, even when no CID returned
+  # the property.
+  for (prop in setdiff(prop_names, names(out))) {
+    out[[prop]] <- NA
+  }
+
   na_row <- as.data.frame(as.list(rep(NA, ncol(out))))
   names(na_row) <- names(out)
   out_list <- lapply(seq_len(nrow(vcids)), function(i) {
@@ -494,7 +503,7 @@ pc_prop <- function(cid, properties = NULL, verbose = getOption("verbose"), ...)
       na_row$CID <- vcids$query[i]
       return(na_row)
     } else {
-      hit <- out[which(out$CID == vcids$query[i]),]
+      hit <- out[which(out$CID == vcids$query[i]), , drop = FALSE]
       if (nrow(hit) == 0) {
         na_row$CID <- vcids$query[i]
         return(na_row)

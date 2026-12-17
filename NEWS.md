@@ -2,6 +2,8 @@
 
 ## BUG FIXES
 
+* `pc_prop()` no longer errors with "argument is of length zero" when none of the queried CIDs report the requested property; those CIDs now get a row of `NA`s, as they already did when another queried CID did have the property.
+
 * `get_cid(from = "inchi")` now URL-encodes the InChI it posts to PubChem. A "+" in a charge or protonation layer (e.g. "/p+1") was read as a space, and the query returned `NA`.
 
 # webchem 2.0.0
